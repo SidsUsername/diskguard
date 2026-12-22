@@ -1,0 +1,7 @@
+#!/bin/sh
+# Fake df for the tests: reports the "Available" KiB stored in $FAKE_DF_FILE.
+# Write the word "fail" into that file to simulate a broken df.
+v=$(cat "$FAKE_DF_FILE")
+[ "$v" = "fail" ] && exit 1
+echo "Filesystem 1024-blocks Used Available Capacity Mounted on"
+echo "/dev/fakedisk 4000000000 1 $v 1% /data"

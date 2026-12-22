@@ -1,0 +1,28 @@
+# diskguard: pauses Transmission and sends a notification when disk space runs low.
+# 1) cp .env.example .env   and fill it in
+# 2) set the host path of the disk to watch below
+# 3) docker compose up -d --build
+services:
+  diskguard:
+    build: .
+    image: diskguard:local
+    container_name: diskguard
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    volumes:
+      # Host path of the disk that holds your Transmission download AND incomplete dirs.
+      # It is mounted read-only; diskguard only reads the free space.
+      - /mnt/storage:/data:ro
+      - diskguard_state:/state
+    # hardening: diskguard only needs to write to /state and /tmp
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  diskguard_state:
